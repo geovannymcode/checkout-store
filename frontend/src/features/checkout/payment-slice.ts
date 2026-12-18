@@ -19,11 +19,16 @@ const paymentSlice = createSlice({
     cardTokenized(state, action: PayloadAction<string>) {
       state.cardToken = action.payload;
     },
-    cardTokenConsumed(state) {
+    /**
+     * The gateway accepts each card token and each acceptance token only once, so both are dropped
+     * after a charge; the next checkout fetches fresh ones.
+     */
+    paymentTokensConsumed(state) {
       state.cardToken = null;
+      state.acceptance = null;
     },
   },
 });
 
-export const { acceptanceLoaded, cardTokenized, cardTokenConsumed } = paymentSlice.actions;
+export const { acceptanceLoaded, cardTokenized, paymentTokensConsumed } = paymentSlice.actions;
 export const paymentReducer = paymentSlice.reducer;

@@ -53,7 +53,7 @@ describe('dynamodb tables', () => {
       deliveries: 'test-deliveries',
       idempotencyKeys: 'test-idempotency-keys',
     });
-    expect(createDocumentClient('us-east-1', 'http://localhost:8000')).toBeInstanceOf(DynamoDBDocumentClient);
+    expect(createDocumentClient('us-east-2', 'http://localhost:8000')).toBeInstanceOf(DynamoDBDocumentClient);
   });
 });
 

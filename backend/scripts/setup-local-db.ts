@@ -18,7 +18,7 @@ import { SEED_PRODUCTS } from './seed-data';
  * Seeding only inserts missing products, so it never resets stock.
  */
 const run = async (): Promise<void> => {
-  const region = process.env.AWS_REGION ?? 'us-east-1';
+  const region = process.env.AWS_REGION ?? 'us-east-2';
   const endpoint = process.env.DYNAMODB_ENDPOINT || undefined;
   const prefix = process.env.DYNAMODB_TABLE_PREFIX;
   if (!prefix) {

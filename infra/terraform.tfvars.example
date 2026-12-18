@@ -1,5 +1,5 @@
 # Copy to terraform.tfvars (gitignored) or export TF_VAR_* variables. Never commit real values.
-aws_region                       = "us-east-1"
+aws_region                       = "us-east-2"
 payment_gateway_base_url         = "https://<payment-gateway-sandbox-host>/v1"
 payment_gateway_public_key       = "<public-key>"
 payment_gateway_private_key      = "<private-key>"

@@ -1,6 +1,7 @@
 import { Logger } from '@nestjs/common';
 import {
   AcceptanceTokens,
+  CardEncryptionKey,
   CardPaymentRequest,
   PaymentEventPayload,
   PaymentGatewayPort,
@@ -14,6 +15,7 @@ import {
   GatewayErrorResponse,
   GatewayEvent,
   GatewayMerchantResponse,
+  GatewayTokenizationKeyResponse,
   GatewayTransactionData,
   GatewayTransactionResponse,
 } from './payment-gateway.types';
@@ -51,6 +53,13 @@ export class HttpPaymentGatewayAdapter implements PaymentGatewayPort {
       personalDataAuthToken: data.presigned_personal_data_auth.acceptance_token,
       personalDataAuthTermsUrl: data.presigned_personal_data_auth.permalink,
     }));
+  }
+
+  async getCardEncryptionKey(): Promise<Result<CardEncryptionKey, DomainError>> {
+    const response = await this.request<GatewayTokenizationKeyResponse>('GET', '/tokens/keys/tokenization', {
+      Authorization: `Bearer ${this.config.publicKey}`,
+    });
+    return response.map(({ data }) => ({ publicKey: data.publicKey }));
   }
 
   async createCardPayment(request: CardPaymentRequest): Promise<Result<PaymentSnapshot, DomainError>> {

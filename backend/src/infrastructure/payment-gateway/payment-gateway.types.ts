@@ -6,6 +6,10 @@ export interface GatewayMerchantResponse {
   };
 }
 
+export interface GatewayTokenizationKeyResponse {
+  data: { publicKey: string };
+}
+
 export interface GatewayTransactionData {
   id: string;
   reference: string;

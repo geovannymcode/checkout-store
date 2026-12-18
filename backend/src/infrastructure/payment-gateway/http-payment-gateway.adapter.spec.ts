@@ -76,6 +76,17 @@ describe('HttpPaymentGatewayAdapter', () => {
     expect(init.headers['x-merchant-public-key']).toBe('pub_test_key');
   });
 
+  it('should_fetch_the_card_encryption_key_with_the_public_key', async () => {
+    fetchMock.mockResolvedValue(jsonResponse(200, { data: { publicKey: 'PEM-KEY' } }));
+
+    const result = await adapter.getCardEncryptionKey();
+
+    expect(result.isOk() && result.value).toEqual({ publicKey: 'PEM-KEY' });
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe('https://gateway.test/v1/tokens/keys/tokenization');
+    expect(init.headers.Authorization).toBe('Bearer pub_test_key');
+  });
+
   it('should_create_a_signed_card_transaction_with_the_private_key', async () => {
     fetchMock.mockResolvedValue(jsonResponse(201, { data: { ...transactionData, status: 'PENDING' } }));
 

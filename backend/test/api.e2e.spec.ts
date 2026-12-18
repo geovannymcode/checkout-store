@@ -189,6 +189,14 @@ describe('Checkout Store API (e2e with fake adapters)', () => {
       );
     });
 
+    it('should_look_up_a_transaction_by_idempotency_key', async () => {
+      const created = await postTransaction().expect(201);
+      const found = await http().get(`/transactions?idempotencyKey=${IDEMPOTENCY_KEY.toUpperCase()}`).expect(200);
+      expect(found.body.id).toBe(created.body.id);
+      await http().get('/transactions?idempotencyKey=00000000-0000-4000-8000-999999999999').expect(404);
+      await http().get('/transactions?idempotencyKey=nope').expect(400);
+    });
+
     it('should_answer_404_for_unknown_transactions', async () => {
       await http().get('/transactions/00000000-0000-4000-8000-999999999999').expect(404);
     });
@@ -217,6 +225,11 @@ describe('Checkout Store API (e2e with fake adapters)', () => {
 
       gateway.acceptanceResult = err(domainError('PAYMENT_GATEWAY_ERROR', 'down'));
       await http().get('/payment-gateway/acceptance-tokens').expect(502);
+    });
+
+    it('should_expose_the_card_encryption_key', async () => {
+      const response = await http().get('/payment-gateway/card-encryption-key').expect(200);
+      expect(response.body).toEqual({ publicKey: 'PEM' });
     });
 
     it('should_acknowledge_valid_events_and_reject_invalid_signatures', async () => {

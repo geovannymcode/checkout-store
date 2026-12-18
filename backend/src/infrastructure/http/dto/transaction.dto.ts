@@ -141,6 +141,12 @@ export class CreateTransactionRequest {
   }
 }
 
+export class TransactionLookupQuery {
+  @ApiProperty({ description: 'Idempotency-Key used when the transaction was created' })
+  @IsUUID()
+  idempotencyKey!: string;
+}
+
 export class CardSummaryResponse {
   @ApiProperty({ example: 'VISA' }) brand!: string;
   @ApiProperty({ example: '4242' }) lastFour!: string;

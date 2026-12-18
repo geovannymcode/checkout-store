@@ -26,3 +26,6 @@ lambda.zip
 .idea/
 .vscode/
 *.log
+
+# Infra build output
+infra/build/

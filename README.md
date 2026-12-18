@@ -4,9 +4,10 @@ Tienda de un solo flujo de compra: el cliente ve los productos con su stock, pag
 
 | | |
 |---|---|
-| Frontend | _pendiente de deploy_ (`terraform output frontend_url`) |
-| API | _pendiente de deploy_ (`terraform output api_url`) |
-| Swagger | `<api_url>/docs` (OpenAPI JSON en `<api_url>/docs/openapi.json`) |
+| Frontend | https://d259bww15glfhp.cloudfront.net |
+| API | https://ax7hhp5pch.execute-api.us-east-2.amazonaws.com |
+| Swagger | https://ax7hhp5pch.execute-api.us-east-2.amazonaws.com/docs (OpenAPI JSON en `/docs/openapi.json`) |
+| Región AWS | `us-east-2` |
 | Postman | [`postman/checkout-store.postman_collection.json`](postman/checkout-store.postman_collection.json) |
 
 ## Contenido
@@ -17,6 +18,7 @@ Tienda de un solo flujo de compra: el cliente ve los productos con su stock, pag
 - [API](#api)
 - [Correr en local](#correr-en-local)
 - [Tests y cobertura](#tests-y-cobertura)
+- [Pruebas manuales](#pruebas-manuales)
 - [Seguridad](#seguridad)
 - [Deploy en AWS](#deploy-en-aws)
 - [Decisiones y limitaciones](#decisiones-y-limitaciones)
@@ -285,13 +287,13 @@ Functions    : 100% ( 217/217 )
 Lines        : 100% ( 642/642 )
 ```
 
-**Frontend**: 10 suites, 89 tests
+**Frontend**: 10 suites, 91 tests
 
 ```
-Statements   : 99.48% ( 579/582 )
+Statements   : 99.48% ( 580/583 )
 Branches     : 96.49% ( 248/257 )
 Functions    : 98.57% ( 138/140 )
-Lines        : 99.41% ( 511/514 )
+Lines        : 99.41% ( 512/515 )
 ```
 
 Qué cubre cada lado:
@@ -300,6 +302,25 @@ Qué cubre cada lado:
 - **Adaptadores**: DynamoDB con el cliente mockeado (comandos, condiciones y mapeo de cancelaciones a `OUT_OF_STOCK`/`CONFLICT`); pasarela con `fetch` mockeado (cuerpo exacto, firma, errores, timeouts, verificación de eventos).
 - **API**: `test/api.e2e.spec.ts` levanta la app real de Nest con los fakes y prueba códigos HTTP, validación, idempotencia, CORS, headers de seguridad, rate limit y el documento OpenAPI.
 - **Frontend**: validaciones (Luhn, marcas, vencimiento), slices, thunks (pago, polling, reanudación tras refresh, doble clic), componentes con Testing Library y la tokenización. Este último test cifra con una llave RSA real y descifra el JWE para comprobar que la tarjeta no viaja en claro. Otro test verifica que `localStorage` no contiene el token.
+
+## Pruebas manuales
+
+Hechas sobre el despliegue en CloudFront con las tarjetas del sandbox y datos ficticios:
+
+| Caso | Resultado |
+|---|---|
+| Tarjeta `4242 4242 4242 4242` | APPROVED, total correcto (producto + tarifa base + envío) y stock descontado en 1 |
+| Tarjeta `4111 1111 1111 1111` | DECLINED, sin cambios en el stock |
+| Refresco (F5) en el resumen | Recupera producto, total, tarjeta enmascarada y dirección |
+| Refresco (F5) en la pantalla de pago aprobado | Muestra la misma transacción, no cobra de nuevo y el stock baja una sola unidad |
+| iPhone SE (375×667) | Sin desbordes en la tienda, el modal, el resumen ni el estado final |
+
+Contra la API desplegada también se comprobaron:
+
+- La repetición con la misma `Idempotency-Key`: 200 con la misma transacción.
+- La validación de entrada: 400.
+- El CORS limitado al dominio del frontend.
+- Los headers de seguridad de CloudFront y la redirección de HTTP a HTTPS.
 
 ## Seguridad
 
@@ -324,6 +345,8 @@ Recursos que crea Terraform (`infra/`):
 - API Gateway HTTP API con throttling y access logs sin cuerpos.
 - Bucket S3 privado y distribución CloudFront con los headers de seguridad.
 
+Todo se despliega en `us-east-2` (variable `aws_region`), la región que permite la cuenta AWS usada; su política de organización bloquea las demás regiones.
+
 Requisitos: Terraform ≥ 1.9, AWS CLI con credenciales y las llaves del sandbox como variables:
 
 ```bash
@@ -343,6 +366,7 @@ Para que la pasarela envíe eventos, la URL `<api_url>/webhooks/payment-events` 
 - **Una unidad por compra.** El flujo pedido es de un producto; la cantidad está modelada en el dominio (`CHECKOUT_QUANTITY = 1`) para no cambiar el esquema si se amplía.
 - **El stock se reserva al crear la transacción** y se libera si el pago no se aprueba. Así se cumple "actualizar stock al terminar" sin vender dos veces la última unidad mientras la pasarela responde.
 - **Polling acotado dentro del request**: hasta 5 consultas cada 2 s, por debajo del límite de 29 s de API Gateway. Si la pasarela no confirma, la transacción queda PENDING y `GET /transactions/{id}` vuelve a consultarla; el front reintenta hasta 10 veces.
+- **Los tokens de aceptación de la pasarela son de un solo uso.** El front los descarta después de cada cobro, junto con el token de la tarjeta, y pide unos nuevos para la siguiente compra.
 - **Si la llamada de cobro falla por red**, la transacción se cierra como ERROR y libera el stock. En un sistema real haría falta conciliar contra la pasarela por `reference`, porque el cobro pudo haberse creado del otro lado.
 - **El email del cliente se busca por un GSI**, que es eventualmente consistente. Dos registros simultáneos del mismo email nuevo podrían crear dos clientes; para esta prueba se aceptó.
 - **El rate limit de Nest es en memoria por instancia de Lambda**; el límite efectivo lo pone el throttling de API Gateway.

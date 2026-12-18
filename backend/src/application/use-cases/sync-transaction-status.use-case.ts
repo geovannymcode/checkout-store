@@ -16,4 +16,13 @@ export class GetTransactionUseCase {
       .andThen((transaction) => fromNullable(transaction, notFound('Transaction', transactionId)))
       .andThen((transaction) => this.poller.poll(transaction));
   }
+
+  /** Lets a client that lost the create response (e.g. a page refresh) find its checkout attempt. */
+  executeByIdempotencyKey(idempotencyKey: string): ResultAsync<Transaction, DomainError> {
+    return ResultAsync.fromPromise<Transaction | null, DomainError>(
+      this.transactions.findByIdempotencyKey(idempotencyKey),
+    )
+      .andThen((transaction) => fromNullable(transaction, notFound('Transaction for idempotency key', idempotencyKey)))
+      .andThen((transaction) => this.poller.poll(transaction));
+  }
 }

@@ -68,6 +68,7 @@ export const fakeDependencies = (overrides: Partial<Dependencies['api']> = {}): 
     getAcceptanceTokens: jest.fn().mockResolvedValue(ACCEPTANCE),
     createTransaction: jest.fn().mockResolvedValue(aTransaction()),
     getTransaction: jest.fn().mockResolvedValue(aTransaction()),
+    findTransactionByIdempotencyKey: jest.fn().mockResolvedValue(aTransaction()),
     ...overrides,
   },
   tokenizeCard: jest.fn().mockResolvedValue({ id: 'tok_test_1', brand: 'VISA', lastFour: '4242' }),

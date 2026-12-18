@@ -2,15 +2,17 @@ import { Body, Controller, Get, Headers, HttpCode, HttpStatus, Post } from '@nes
 import { ApiOkResponse, ApiTags, ApiUnauthorizedResponse } from '@nestjs/swagger';
 import { SkipThrottle } from '@nestjs/throttler';
 import { GetAcceptanceTokensUseCase } from '../../../application/use-cases/get-acceptance-tokens.use-case';
+import { GetCardEncryptionKeyUseCase } from '../../../application/use-cases/get-card-encryption-key.use-case';
 import { HandlePaymentEventUseCase } from '../../../application/use-cases/handle-payment-event.use-case';
 import { unwrapOrThrow } from '../domain-error.mapper';
-import { AcceptanceTokensResponse } from '../dto/acceptance.dto';
+import { AcceptanceTokensResponse, CardEncryptionKeyResponse } from '../dto/acceptance.dto';
 
 @ApiTags('payment-gateway')
 @Controller()
 export class PaymentGatewayController {
   constructor(
     private readonly getAcceptanceTokens: GetAcceptanceTokensUseCase,
+    private readonly getCardEncryptionKey: GetCardEncryptionKeyUseCase,
     private readonly handlePaymentEvent: HandlePaymentEventUseCase,
   ) {}
 
@@ -21,6 +23,15 @@ export class PaymentGatewayController {
   })
   async acceptanceTokens(): Promise<AcceptanceTokensResponse> {
     return AcceptanceTokensResponse.from(await unwrapOrThrow(this.getAcceptanceTokens.execute()));
+  }
+
+  @Get('payment-gateway/card-encryption-key')
+  @ApiOkResponse({
+    type: CardEncryptionKeyResponse,
+    description: 'Public key to encrypt the card in the browser; the gateway does not allow reading it cross-origin',
+  })
+  async cardEncryptionKey(): Promise<CardEncryptionKeyResponse> {
+    return CardEncryptionKeyResponse.from(await unwrapOrThrow(this.getCardEncryptionKey.execute()));
   }
 
   @Post('webhooks/payment-events')

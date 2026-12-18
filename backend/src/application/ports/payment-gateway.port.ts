@@ -38,8 +38,14 @@ export interface PaymentEventPayload {
   readonly checksumHeader?: string;
 }
 
+export interface CardEncryptionKey {
+  /** PEM public key the browser uses to encrypt card data before tokenizing it. */
+  readonly publicKey: string;
+}
+
 export interface PaymentGatewayPort {
   getAcceptanceTokens(): Promise<Result<AcceptanceTokens, DomainError>>;
+  getCardEncryptionKey(): Promise<Result<CardEncryptionKey, DomainError>>;
   createCardPayment(request: CardPaymentRequest): Promise<Result<PaymentSnapshot, DomainError>>;
   getPayment(gatewayTransactionId: string): Promise<Result<PaymentSnapshot, DomainError>>;
   /**

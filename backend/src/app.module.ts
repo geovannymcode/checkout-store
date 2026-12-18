@@ -12,6 +12,7 @@ import { CreateTransactionUseCase } from './application/use-cases/create-transac
 import { GetCustomerUseCase, UpsertCustomerUseCase } from './application/use-cases/customer.use-cases';
 import { GetDeliveryByTransactionUseCase, GetDeliveryUseCase } from './application/use-cases/delivery.use-cases';
 import { GetAcceptanceTokensUseCase } from './application/use-cases/get-acceptance-tokens.use-case';
+import { GetCardEncryptionKeyUseCase } from './application/use-cases/get-card-encryption-key.use-case';
 import { HandlePaymentEventUseCase } from './application/use-cases/handle-payment-event.use-case';
 import {
   GetCheckoutQuoteUseCase,
@@ -121,6 +122,11 @@ const applicationProviders: Provider[] = [
     provide: GetAcceptanceTokensUseCase,
     inject: [PAYMENT_GATEWAY],
     useFactory: (gateway: PaymentGatewayPort) => new GetAcceptanceTokensUseCase(gateway),
+  },
+  {
+    provide: GetCardEncryptionKeyUseCase,
+    inject: [PAYMENT_GATEWAY],
+    useFactory: (gateway: PaymentGatewayPort) => new GetCardEncryptionKeyUseCase(gateway),
   },
   {
     provide: TransactionFinalizer,

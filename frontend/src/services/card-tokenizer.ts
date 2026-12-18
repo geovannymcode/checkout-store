@@ -10,8 +10,8 @@ export interface CardToken {
   lastFour: string;
 }
 
-interface TokenizationKeyResponse {
-  data: { publicKey: string };
+interface CardEncryptionKeyResponse {
+  publicKey: string;
 }
 
 interface CardTokenResponse {
@@ -31,18 +31,17 @@ const authorization = () => ({ Authorization: `Bearer ${env.paymentGatewayPublic
 
 /**
  * Tokenizes the card directly with the payment gateway using its public key. The card is encrypted
- * (JWE RSA-OAEP-256 + A256GCM) in the browser, so the number and CVC never reach our backend.
+ * (JWE RSA-OAEP-256 + A256GCM) in the browser and sent straight to the gateway, so the number
+ * and CVC never reach our backend.
  */
 export const tokenizeCard = async (card: CardForm): Promise<CardToken> => {
   const expiry = parseExpiry(card.expiry);
   if (!expiry) {
     throw new ApiError('Fecha de vencimiento inválida', 400, 'INVALID_EXPIRY');
   }
-  const keyResponse = await requestJson<TokenizationKeyResponse>(
-    `${env.paymentGatewayBaseUrl}/tokens/keys/tokenization`,
-    { headers: authorization() },
-  );
-  const publicKey = await importSPKI(normalizePem(keyResponse.data.publicKey), 'RSA-OAEP-256');
+  // The gateway does not allow reading its key cross-origin, so our API relays it (it is public).
+  const keyResponse = await requestJson<CardEncryptionKeyResponse>(`${env.apiBaseUrl}/payment-gateway/card-encryption-key`);
+  const publicKey = await importSPKI(normalizePem(keyResponse.publicKey), 'RSA-OAEP-256');
   const plaintext = new TextEncoder().encode(
     JSON.stringify({
       number: onlyDigits(card.number),

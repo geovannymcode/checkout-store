@@ -27,6 +27,18 @@ describe('GetTransactionUseCase', () => {
     expect(checkout.gateway.statusCallCount).toBe(0);
   });
 
+  it('should_find_a_transaction_by_its_idempotency_key', async () => {
+    const checkout = buildCheckout();
+    await checkout.createTransaction.execute(aCheckoutInput({ idempotencyKey: 'key-1' }));
+    const useCase = new GetTransactionUseCase(checkout.transactionRepository, checkout.poller);
+
+    const found = await useCase.executeByIdempotencyKey('key-1');
+    const missing = await useCase.executeByIdempotencyKey('key-2');
+
+    expect(found.isOk() && found.value.status).toBe('APPROVED');
+    expect(missing.isErr() && missing.error.code).toBe('NOT_FOUND');
+  });
+
   it('should_fail_with_not_found_for_unknown_transactions', async () => {
     const checkout = buildCheckout();
     const result = await new GetTransactionUseCase(checkout.transactionRepository, checkout.poller).execute('nope');

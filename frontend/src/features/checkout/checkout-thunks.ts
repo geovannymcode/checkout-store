@@ -154,18 +154,31 @@ export const pay = createAsyncThunk<void, void, ThunkConfig>(
   },
 );
 
-/** Called on load: resumes a checkout interrupted by a refresh. */
+/**
+ * Called on load: resumes a checkout interrupted by a refresh. If the page was reloaded while the
+ * payment request was in flight, the transaction is recovered through its idempotency key.
+ */
 export const resumeCheckout = createAsyncThunk<void, void, ThunkConfig>(
   'checkout/resume',
-  async (_, { dispatch, getState }) => {
-    const { step, transaction } = getState().checkout;
+  async (_, { dispatch, getState, extra }) => {
+    const { step, transaction, idempotencyKey } = getState().checkout;
     if (transaction && !isFinal(transaction.status) && (step === 'PROCESSING' || step === 'RESULT')) {
       dispatch(busyChanged(true));
       await dispatch(pollTransaction(transaction.id));
       return;
     }
     if (step === 'PROCESSING' && !transaction) {
-      dispatch(cardReentryRequired(CARD_REENTRY_NOTICE));
+      const recovered = idempotencyKey
+        ? await extra.api.findTransactionByIdempotencyKey(idempotencyKey).catch(() => null)
+        : null;
+      if (!recovered) {
+        dispatch(cardReentryRequired(CARD_REENTRY_NOTICE));
+        return;
+      }
+      dispatch(transactionUpdated(recovered));
+      if (!isFinal(recovered.status)) {
+        await dispatch(pollTransaction(recovered.id));
+      }
       return;
     }
     if (getState().checkout.busy) {

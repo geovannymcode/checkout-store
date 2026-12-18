@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpStatus, Param, ParseUUIDPipe, Post, Res } from '@nestjs/common';
+import { Body, Controller, Get, HttpStatus, Param, ParseUUIDPipe, Post, Query, Res } from '@nestjs/common';
 import {
   ApiBadGatewayResponse,
   ApiConflictResponse,
@@ -17,7 +17,7 @@ import { GetTransactionUseCase } from '../../../application/use-cases/sync-trans
 import { unwrapOrThrow } from '../domain-error.mapper';
 import { IdempotencyKey } from '../idempotency-key.decorator';
 import { DeliveryResponse } from '../dto/delivery.dto';
-import { CreateTransactionRequest, TransactionResponse } from '../dto/transaction.dto';
+import { CreateTransactionRequest, TransactionLookupQuery, TransactionResponse } from '../dto/transaction.dto';
 
 @ApiTags('transactions')
 @Controller('transactions')
@@ -49,6 +49,15 @@ export class TransactionsController {
     const output = await unwrapOrThrow(this.createTransaction.execute(request.toInput(idempotencyKey)));
     response.status(output.replayed ? HttpStatus.OK : HttpStatus.CREATED);
     return TransactionResponse.fromOutput(output);
+  }
+
+  @Get()
+  @ApiOkResponse({ type: TransactionResponse, description: 'Transaction created with the given idempotency key' })
+  @ApiNotFoundResponse({ description: 'No transaction was created with that key' })
+  async findByIdempotencyKey(@Query() query: TransactionLookupQuery): Promise<TransactionResponse> {
+    return TransactionResponse.from(
+      await unwrapOrThrow(this.getTransaction.executeByIdempotencyKey(query.idempotencyKey.toLowerCase())),
+    );
   }
 
   @Get(':id')

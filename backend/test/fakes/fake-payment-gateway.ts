@@ -1,5 +1,6 @@
 import {
   AcceptanceTokens,
+  CardEncryptionKey,
   CardPaymentRequest,
   PaymentEventPayload,
   PaymentGatewayPort,
@@ -20,6 +21,7 @@ export const ACCEPTANCE_TOKENS: AcceptanceTokens = {
 export class FakePaymentGateway implements PaymentGatewayPort {
   readonly paymentRequests: CardPaymentRequest[] = [];
   acceptanceResult: Result<AcceptanceTokens, DomainError> = ok(ACCEPTANCE_TOKENS);
+  encryptionKeyResult: Result<CardEncryptionKey, DomainError> = ok({ publicKey: 'PEM' });
   createStatus: TransactionStatus = 'APPROVED';
   createFailure: DomainError | null = null;
   /** Statuses returned by successive getPayment calls; the last one repeats. */
@@ -29,6 +31,10 @@ export class FakePaymentGateway implements PaymentGatewayPort {
 
   async getAcceptanceTokens(): Promise<Result<AcceptanceTokens, DomainError>> {
     return this.acceptanceResult;
+  }
+
+  async getCardEncryptionKey(): Promise<Result<CardEncryptionKey, DomainError>> {
+    return this.encryptionKeyResult;
   }
 
   async createCardPayment(request: CardPaymentRequest): Promise<Result<PaymentSnapshot, DomainError>> {

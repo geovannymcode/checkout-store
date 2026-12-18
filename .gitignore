@@ -1,0 +1,28 @@
+# Local assistant config
+CLAUDE.md
+.claude/
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Dependencies and builds
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Terraform
+.terraform/
+*.tfstate*
+.terraform.lock.hcl.bak
+*.tfvars
+!*.tfvars.example
+lambda.zip
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
+*.log

@@ -18,7 +18,7 @@ import {
   pollingExhausted,
   transactionUpdated,
 } from './checkout-slice';
-import { acceptanceLoaded, cardTokenConsumed, cardTokenized } from './payment-slice';
+import { acceptanceLoaded, cardTokenized, paymentTokensConsumed } from './payment-slice';
 
 type ThunkConfig = { state: RootState; dispatch: AppDispatch; extra: Dependencies };
 
@@ -142,7 +142,7 @@ export const pay = createAsyncThunk<void, void, ThunkConfig>(
           personalDataAuthToken: acceptance.personalDataAuthToken,
         },
       });
-      dispatch(cardTokenConsumed());
+      dispatch(paymentTokensConsumed());
       dispatch(transactionUpdated(transaction));
       if (!isFinal(transaction.status)) {
         await dispatch(pollTransaction(transaction.id));

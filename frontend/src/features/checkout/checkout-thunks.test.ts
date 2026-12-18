@@ -89,6 +89,20 @@ describe('checkout thunks', () => {
       expect(store.getState().payment.cardToken).toBeNull();
     });
 
+    it('should_fetch_fresh_acceptance_tokens_for_the_next_purchase', async () => {
+      const dependencies = fakeDependencies();
+      const store = makeStore({ dependencies, preloadedState: summaryState() });
+
+      await store.dispatch(pay());
+      expect(store.getState().payment.acceptance).toBeNull();
+
+      await store.dispatch(finishCheckout());
+      await store.dispatch(openCheckout(aQuote().product.id));
+
+      expect(dependencies.api.getAcceptanceTokens).toHaveBeenCalledTimes(1);
+      expect(store.getState().payment.acceptance).toEqual(ACCEPTANCE);
+    });
+
     it('should_poll_pending_transactions_until_they_are_final', async () => {
       const dependencies = fakeDependencies({
         createTransaction: jest.fn().mockResolvedValue(aTransaction({ status: 'PENDING' })),

@@ -95,6 +95,11 @@ export class ResultAsync<T, E> implements PromiseLike<Result<T, E>> {
     return ResultAsync.from(err<E, T>(error));
   }
 
+  /** Lifts a plain promise onto the success track; rejections stay as unexpected failures. */
+  static fromPromise<T, E = never>(promise: PromiseLike<T>): ResultAsync<T, E> {
+    return new ResultAsync(Promise.resolve(promise).then((value) => ok<T, E>(value)));
+  }
+
   map<U>(fn: (value: T) => Awaitable<U>): ResultAsync<U, E> {
     return new ResultAsync(
       this.promise.then(async (result) =>
@@ -124,6 +129,18 @@ export class ResultAsync<T, E> implements PromiseLike<Result<T, E>> {
     );
   }
 
+  /** Continues on either track: each branch decides the next result. */
+  fold<U, F>(
+    onOk: (value: T) => Awaitable<Result<U, F>> | ResultAsync<U, F>,
+    onErr: (error: E) => Awaitable<Result<U, F>> | ResultAsync<U, F>,
+  ): ResultAsync<U, F> {
+    return new ResultAsync<U, F>(
+      this.promise.then((result) =>
+        Promise.resolve(result.isOk() ? onOk(result.value) : onErr(result.error)),
+      ),
+    );
+  }
+
   then<R1 = Result<T, E>, R2 = never>(
     onfulfilled?: ((value: Result<T, E>) => R1 | PromiseLike<R1>) | null,
     onrejected?: ((reason: unknown) => R2 | PromiseLike<R2>) | null,
@@ -131,3 +148,7 @@ export class ResultAsync<T, E> implements PromiseLike<Result<T, E>> {
     return this.promise.then(onfulfilled, onrejected);
   }
 }
+
+/** Turns a nullable lookup into a Result. */
+export const fromNullable = <T, E>(value: T | null | undefined, error: E): Result<T, E> =>
+  value === null || value === undefined ? err(error) : ok(value);

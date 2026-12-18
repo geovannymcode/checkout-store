@@ -1,4 +1,4 @@
-import { err, ok, Result, ResultAsync } from './result';
+import { err, fromNullable, ok, Result, ResultAsync } from './result';
 
 describe('Result', () => {
   it('should_map_and_chain_values_on_the_success_track', () => {
@@ -63,5 +63,33 @@ describe('ResultAsync', () => {
       throw new Error('infrastructure down');
     });
     await expect(Promise.resolve(failing)).rejects.toThrow('infrastructure down');
+  });
+});
+
+describe('ResultAsync.fold', () => {
+  it('should_continue_on_the_matching_branch', async () => {
+    const fromOk = await ResultAsync.ok<number, string>(2).fold(
+      (value) => ok<string, string>(`ok:${value}`),
+      (error) => ok<string, string>(`recovered:${error}`),
+    );
+    const fromErr = await ResultAsync.err<string, number>('declined').fold(
+      (value) => ok<string, string>(`ok:${value}`),
+      (error) => ResultAsync.ok<string, string>(`recovered:${error}`),
+    );
+    expect(fromOk.isOk() && fromOk.value).toBe('ok:2');
+    expect(fromErr.isOk() && fromErr.value).toBe('recovered:declined');
+  });
+});
+
+describe('helpers', () => {
+  it('should_lift_promises_onto_the_success_track', async () => {
+    const result = await ResultAsync.fromPromise(Promise.resolve('value'));
+    expect(result.isOk() && result.value).toBe('value');
+  });
+
+  it('should_convert_nullable_values', () => {
+    expect(fromNullable('x', 'missing').isOk()).toBe(true);
+    expect(fromNullable(null, 'missing').isErr()).toBe(true);
+    expect(fromNullable(undefined, 'missing').isErr()).toBe(true);
   });
 });

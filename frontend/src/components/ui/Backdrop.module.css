@@ -1,0 +1,84 @@
+/* Material backdrop: a back layer with context and a front layer sheet with the content. */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-brand);
+  color: #fff;
+  animation: reveal 220ms ease-out;
+}
+
+.backLayer {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: calc(var(--space-4) + env(safe-area-inset-top)) var(--space-4) var(--space-5);
+}
+
+.backButton {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 12%);
+  color: #fff;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+.backButton:disabled {
+  visibility: hidden;
+}
+
+.backTitle {
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+
+.backSubtitle {
+  color: rgb(255 255 255 / 75%);
+  font-size: 0.9rem;
+}
+
+.frontLayer {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 640px;
+  min-height: 0;
+  margin: 0 auto;
+  overflow-y: auto;
+  padding: var(--space-5) var(--space-4) calc(var(--space-5) + env(safe-area-inset-bottom));
+  background: var(--color-surface);
+  color: var(--color-ink);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  box-shadow: var(--shadow-sheet);
+  animation: slideUp 320ms var(--ease-out);
+}
+
+@media (min-width: 640px) {
+  .frontLayer {
+    padding-inline: var(--space-6);
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(40%);
+  }
+}

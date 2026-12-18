@@ -72,3 +72,13 @@ export const isExpiryInFuture = (value: string, today: Date = new Date()): boole
 export const isValidCvc = (cvc: string): boolean => /^\d{3,4}$/.test(cvc);
 
 export const lastFourDigits = (cardNumber: string): string => onlyDigits(cardNumber).slice(-4);
+
+/** Masks the middle digits so the full number is never displayed back. */
+export const maskCardNumber = (cardNumber: string): string => {
+  const digits = onlyDigits(cardNumber).padEnd(16, '•');
+  return digits
+    .split('')
+    .map((char, index) => (index >= 4 && index < digits.length - 4 && char !== '•' ? '•' : char))
+    .join('')
+    .replace(/(.{4})(?=.)/g, '$1 ');
+};

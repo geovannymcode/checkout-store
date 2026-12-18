@@ -2,7 +2,7 @@
 
 Tienda de un solo flujo de compra: el cliente ve los productos con su stock, paga con tarjeta a través de una pasarela de pagos (sandbox) y recibe el resultado. Al terminar, la transacción queda actualizada, el producto se asigna a una entrega y el stock se descuenta.
 
-| | |
+| Recurso | Enlace |
 |---|---|
 | Frontend | https://d259bww15glfhp.cloudfront.net |
 | API | https://ax7hhp5pch.execute-api.us-east-2.amazonaws.com |
@@ -305,7 +305,7 @@ Qué cubre cada lado:
 
 ## Pruebas manuales
 
-Hechas sobre el despliegue en CloudFront con las tarjetas del sandbox y datos ficticios:
+Hechas sobre el despliegue en CloudFront con las tarjetas del sandbox:
 
 | Caso | Resultado |
 |---|---|

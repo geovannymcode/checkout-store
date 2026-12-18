@@ -3,8 +3,11 @@ export default {
   testEnvironment: 'jsdom',
   roots: ['<rootDir>/src', '<rootDir>/test'],
   testRegex: '.*\\.test\\.tsx?$',
+  setupFiles: ['<rootDir>/test/jsdom-polyfills.ts'],
   setupFilesAfterEnv: ['<rootDir>/test/setup-tests.ts'],
-  transform: { '^.+\\.tsx?$': ['ts-jest', { tsconfig: 'tsconfig.jest.json' }] },
+  transform: { '^.+\\.[tj]sx?$': ['ts-jest', { tsconfig: 'tsconfig.jest.json' }] },
+  // jose ships ESM only; compile it to CommonJS for Jest.
+  transformIgnorePatterns: ['/node_modules/(?!jose/)'],
   moduleNameMapper: {
     '\\.(css)$': 'identity-obj-proxy',
     '\\.(svg|png|jpg|jpeg|webp|avif)$': '<rootDir>/test/file-stub.ts',

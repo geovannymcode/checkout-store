@@ -1,8 +1,20 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { Provider } from 'react-redux';
+import { PersistGate } from 'redux-persist/integration/react';
+import { App } from './App';
+import { createAppStore, createPersistor } from './app/store';
+import './styles/global.css';
+
+const store = createAppStore();
+const persistor = createPersistor(store);
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <main>Checkout Store</main>
+    <Provider store={store}>
+      <PersistGate loading={null} persistor={persistor}>
+        <App />
+      </PersistGate>
+    </Provider>
   </StrictMode>,
 );

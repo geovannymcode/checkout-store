@@ -88,6 +88,14 @@ describe('ResultScreen', () => {
     expect(screen.getByText('VISA •••• 4242')).toBeInTheDocument();
   });
 
+  it('should_not_promise_an_email_for_approved_payments', () => {
+    renderWithStore(<ResultScreen />, {
+      preloadedState: withCheckout({ step: 'RESULT', transaction: aTransaction({ status: 'APPROVED' }) }),
+    });
+    expect(screen.getByText('Tu pedido está en preparación.')).toBeInTheDocument();
+    expect(screen.queryByText(/correo/i)).not.toBeInTheDocument();
+  });
+
   it('should_let_the_customer_check_a_pending_payment_again', async () => {
     const dependencies = fakeDependencies();
     const { store } = renderWithStore(<ResultScreen />, {

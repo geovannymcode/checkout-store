@@ -55,7 +55,7 @@ export const loadAppConfig = (env: Env): AppConfig => {
       .split(',')
       .map((origin) => origin.trim())
       .filter(Boolean),
-    awsRegion: env.AWS_REGION ?? 'us-east-1',
+    awsRegion: env.AWS_REGION ?? 'us-east-2',
     dynamoDbEndpoint: env.DYNAMODB_ENDPOINT?.trim() || undefined,
     tablePrefix: required(env, 'DYNAMODB_TABLE_PREFIX', problems),
     fees: {

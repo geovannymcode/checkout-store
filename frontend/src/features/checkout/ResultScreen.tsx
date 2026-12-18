@@ -16,7 +16,7 @@ interface StatusCopy {
 const COPY: Record<TransactionStatus, StatusCopy> = {
   APPROVED: {
     title: '¡Pago aprobado!',
-    message: 'Tu pedido está en preparación. Te enviaremos los detalles de la entrega por correo.',
+    message: 'Tu pedido está en preparación.',
     tone: 'approved',
     icon: '✓',
   },

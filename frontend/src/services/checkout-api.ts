@@ -21,4 +21,7 @@ export const checkoutApi = {
 
   getTransaction: (transactionId: string): Promise<Transaction> =>
     requestJson(url(`/transactions/${encodeURIComponent(transactionId)}`)),
+
+  findTransactionByIdempotencyKey: (idempotencyKey: string): Promise<Transaction> =>
+    requestJson(url(`/transactions?idempotencyKey=${encodeURIComponent(idempotencyKey)}`)),
 };

@@ -21,7 +21,11 @@ export const requestJson = async <T>(url: string, init: RequestInit = {}): Promi
   try {
     response = await fetch(url, {
       ...init,
-      headers: { Accept: 'application/json', 'Content-Type': 'application/json', ...init.headers },
+      headers: {
+        Accept: 'application/json',
+        ...(init.body === undefined ? {} : { 'Content-Type': 'application/json' }),
+        ...init.headers,
+      },
     });
   } catch {
     throw new ApiError(NETWORK_ERROR_MESSAGE, 0, 'NETWORK_ERROR');

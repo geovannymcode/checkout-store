@@ -76,11 +76,12 @@ export class InMemoryTransactionRepository implements TransactionRepository {
   }
 
   async findByIdempotencyKey(idempotencyKey: string): Promise<Transaction | null> {
-    return [...this.items.values()].find((transaction) => transaction.idempotencyKey === idempotencyKey) ?? null;
+    return this.byIdempotencyKey(idempotencyKey);
   }
 
+  /** Check and write happen without yielding, like a single DynamoDB TransactWriteItems call. */
   async createPendingReservingStock(transaction: Transaction): Promise<Result<void, DomainError>> {
-    if (await this.findByIdempotencyKey(transaction.idempotencyKey)) {
+    if (this.byIdempotencyKey(transaction.idempotencyKey)) {
       return err(domainError('CONFLICT', 'Idempotency key already used'));
     }
     if (!this.products.adjustStock(transaction.productId, -transaction.quantity)) {
@@ -88,6 +89,10 @@ export class InMemoryTransactionRepository implements TransactionRepository {
     }
     this.items.set(transaction.id, transaction);
     return ok(undefined);
+  }
+
+  private byIdempotencyKey(idempotencyKey: string): Transaction | null {
+    return [...this.items.values()].find((transaction) => transaction.idempotencyKey === idempotencyKey) ?? null;
   }
 
   async savePendingProgress(transaction: Transaction): Promise<Result<void, DomainError>> {
